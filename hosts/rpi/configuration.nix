@@ -97,6 +97,11 @@
     options = [ "noauto" "nofail" "user" "noatime" "compress=zstd" ];
   };
 
+  # WD Elements 25A3 rejects WRITE SAME(16) discards and needs UNMAP
+  services.udev.extraRules = ''
+    ACTION=="add|change", SUBSYSTEM=="scsi_disk", ATTRS{idVendor}=="1058", ATTRS{idProduct}=="25a3", ATTR{provisioning_mode}="unmap"
+  '';
+
   # ==========================================
   #  SERVICES
   # ==========================================
@@ -151,10 +156,12 @@
   # Conflict w/ earlyoom and smartd...
   services.systembus-notify.enable = true;
 
-  
+
   # ==========================================
   # MAINTENANCE
   # ==========================================
+  services.fstrim.enable = true;
+
   nix.gc = {
     automatic = true;
     dates = "weekly";
