@@ -26,7 +26,7 @@
   # Basic Networking
   networking.hostName = "rpi"; 
   networking.networkmanager.enable = true;
-  
+
   # ==========================================
   # USER & ACCESS (Specifics only)
   # ==========================================
@@ -116,13 +116,20 @@
 
   # Borg hosting
   services.borgbackup.repos = {
-      borgRepo = {
-        path = "/mnt/backup/borg";
-        authorizedKeys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICVISoOZI3rWLfDH6wTADb4Q1G2i3vKukozEkRwa2oD3 borg-backup-key"
-        ];
-      };
+    borgRepo = {
+      path = "/mnt/backup/borg";
+      authorizedKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICVISoOZI3rWLfDH6wTADb4Q1G2i3vKukozEkRwa2oD3 borg-backup-key"
+      ];
     };
+
+    archRoot = {
+      path = "/mnt/backup/borg-root";
+      authorizedKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA/gHwdQF9cpfYiwakVXM3OauhCS7J9/HYl1/m+sJbRl root@joey-archlinuxpc"
+      ];
+    };
+  };
 
   virtualisation.docker.enable = true;
 
