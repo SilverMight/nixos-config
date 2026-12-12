@@ -209,6 +209,11 @@ in
         reverse_proxy http://127.0.0.1:8082
       '';
     };
+    virtualHosts."aiostreams.silvermight.com" = {
+      extraConfig = ''
+        reverse_proxy http://rpi.lan:3000
+      '';
+    };
   };
 
   # Minecraft
