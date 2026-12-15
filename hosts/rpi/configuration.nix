@@ -34,6 +34,19 @@
     extraGroups = [ "networkmanager" "wheel" "docker" ];
   };
 
+  # Syncthing runs as this user so it can read/write the Hermes data dir
+  # (the ~/hermes/data dir bind-mounted at /opt/data in the container),
+  # owned by UID 1001 / GID 100 with mode 0700. Same UID on the host as
+  # inside the container => no chmod / shared-group loosening of the
+  # private Hermes data dir needed.
+  users.users.hermes = {
+    isSystemUser = true;
+    uid = 1001;
+    group = "users";
+    home = "/home/silvermight/hermes/data";
+    shell = pkgs.bash;
+  };
+
   # no sudo passwd
   security.sudo.wheelNeedsPassword = false;
   security.sudo.extraRules = [
@@ -137,6 +150,31 @@
   };
 
   virtualisation.docker.enable = true;
+
+  # Syncthing: shares the Obsidian vault with the Hermes container's volume.
+  # The folder lives under the host path that docker bind-mounts as /opt/data
+  # (~/hermes/data), the one path the Hermes container can read and write.
+  services.syncthing = {
+    enable = true;
+    openDefaultPorts = true; # 22000/tcp+udp, 21027/udp: the rpi firewall was blocking sync
+    user = "hermes";
+    group = "users";
+    dataDir = "/home/silvermight/hermes/data/syncthing";
+    configDir = "/home/silvermight/hermes/data/syncthing/config";
+    # config is owned by the module (overrideDevices/overrideFolders default
+    # to true), so the peer has to be declared here or it gets wiped on restart
+    settings.devices.joey-archlinuxpc = {
+      id = "YBC4YYY-MHV3XRF-DXT6DAK-CUSMWCZ-DRG4XYB-IPOBQ23-DBQ7HN5-YCVATQZ";
+      addresses = [ "dynamic" ];
+    };
+    settings.folders."obsidian-vault" = {
+      path = "/home/silvermight/hermes/data/obsidian-vault";
+      devices = [ "joey-archlinuxpc" ];
+      type = "sendreceive";
+      rescanIntervalS = 3600;
+      fsWatcherEnabled = true;
+    };
+  };
 
   # ==========================================
   # MEMORY MANAGEMENT
