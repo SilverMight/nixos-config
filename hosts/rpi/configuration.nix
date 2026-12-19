@@ -167,9 +167,13 @@
       id = "YBC4YYY-MHV3XRF-DXT6DAK-CUSMWCZ-DRG4XYB-IPOBQ23-DBQ7HN5-YCVATQZ";
       addresses = [ "dynamic" ];
     };
+    settings.devices.SM-S916U1 = {
+      id = "Q3W5Z4C-5ET5AFM-Z5TH75P-VHNKFMW-LHYQHC2-RUQKOJC-TPXPFQQ-6N6SLQF";
+      addresses = [ "dynamic" ];
+    };
     settings.folders."obsidian-vault" = {
       path = "/home/silvermight/hermes/data/obsidian-vault";
-      devices = [ "joey-archlinuxpc" ];
+      devices = [ "joey-archlinuxpc" "SM-S916U1" ];
       type = "sendreceive";
       rescanIntervalS = 3600;
       fsWatcherEnabled = true;
