@@ -167,7 +167,7 @@
       # 403s, duckduckgo/qwant captcha, yahoo errors, startpage/mojeek are
       # 'inactive' in this searxng build (PoW captcha, dropped entirely).
       # brave is on by default; bing and yandex ship disabled -> flip them on.
-      use_default_settings.engines.keep_only = [ "brave" "bing" "yandex" "wikipedia" ];
+      use_default_settings.engines.keep_only = [ "brave" "bing" "yandex" "wikipedia" "google cse" ];
       engines = [
         { name = "bing"; disabled = false; }
         { name = "yandex"; disabled = false; }
