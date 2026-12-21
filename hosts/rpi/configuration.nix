@@ -149,6 +149,29 @@
     };
   };
 
+  # SearXNG — self-hosted metasearch backing the Hermes container's web_search
+  # (SEARXNG_URL -> http://192.168.1.127:8888, web.search_backend: searxng).
+  # JSON output must be enabled explicitly; the stock settings.yml ships html only.
+  # Engine list is trimmed to a few reliable ones so one flaky engine can't
+  # stall a search on the pi's slow link.
+  services.searx = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      use_default_settings.engines.keep_only = [ "google" "duckduckgo" "bing" "wikipedia" ];
+      general.instance_name = "rpi-searxng";
+      server = {
+        port = 8888;
+        bind_address = "0.0.0.0";
+        secret_key = "e8f014a8912ca993a098f700e951190f32536f4e5d846cbabee6728fab7f749b"; # LAN-only instance; key generated for this host
+      };
+      search.formats = [ "html" "json" ];
+      outgoing.request_timeout = 3.0;
+    };
+  };
+  # keep the pi's ~1.6G free RAM safe from a runaway searx worker
+  systemd.services.searx.serviceConfig.MemoryMax = "500M";
+
   virtualisation.docker.enable = true;
 
   # Syncthing: shares the Obsidian vault with the Hermes container's volume.
