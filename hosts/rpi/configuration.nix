@@ -11,14 +11,25 @@ let
     cp -r $site/static $out/static
     chmod -R u+w $out
     cp ${./searxng/wordmark.svg} $out/templates/simple/searxng-wordmark.min.svg
+    cp ${./searxng/wordmark.svg} $out/static/themes/simple/img/wordmark.svg
+    # home page: stock is an <h1>SearXNG</h1> text, swap in the logo lockup
+    cat > $out/templates/simple/index.html <<'TPL'
+{% extends "simple/base.html" %}
+{% block content %}
+<div class="index">
+    <div class="title">
+        <img src="{{ url_for('static', filename='themes/simple/img/wordmark.svg') }}" alt="ReiNX" style="height:clamp(48px, 16vw, 104px);width:auto;max-width:90vw">
+    </div>
+    {% include 'simple/simple_search.html' %}
+{% endblock %}
+TPL
+    # header: square avatar icon instead of the 30px glyph
+    sed -i "s|{% include 'simple/searxng-wordmark.min.svg' without context %}|<img src=\"{{ url_for('static', filename='themes/simple/img/favicon.svg') }}\" alt=\"\" style=\"width:30px;height:30px\">|" $out/templates/simple/search.html
     cp ${./searxng/favicon.svg} $out/static/themes/simple/img/favicon.svg
     cp ${./searxng/favicon.png} $out/static/themes/simple/img/favicon.png
     cp ${./searxng/icon-192.png} $out/static/themes/simple/img/192.png
     cp ${./searxng/icon-512.png} $out/static/themes/simple/img/512.png
     cp ${./searxng/logo.png} $out/static/themes/simple/img/searxng.png
-    chmod -R u+w $out/static/themes/simple
-    echo '#search_logo svg{flex:0 0 auto;width:auto;height:30px}' >> $out/static/themes/simple/sxng-ltr.min.css
-    echo '#search_logo svg{flex:0 0 auto;width:auto;height:30px}' >> $out/static/themes/simple/sxng-rtl.min.css
   '';
 in
 {
@@ -203,6 +214,8 @@ in
       ui = {
         templates_path = "${searxngBranded}/templates";
         static_path = "${searxngBranded}/static";
+        # black page bg so the logo's black backdrop blends in
+        theme_args.simple_style = "black";
       };
       # PWA icon/splash colors, matching the logo (purple on black)
       brand.pwa_colors = {
