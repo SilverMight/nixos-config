@@ -163,7 +163,9 @@
     enable = true;
     openFirewall = true;
     settings = {
-      use_default_settings.engines.keep_only = [ "google" "duckduckgo" "bing" "wikipedia" ];
+      # google scraping 403s from a home IP and duckduckgo captchas now and then;
+      # startpage (google results via proxy) and mojeek pick up the slack
+      use_default_settings.engines.keep_only = [ "bing" "duckduckgo" "startpage" "mojeek" "wikipedia" ];
       general.instance_name = "rpi-searxng";
       server = {
         port = 8888;
