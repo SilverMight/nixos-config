@@ -199,7 +199,14 @@ in
       # 403s, duckduckgo/qwant captcha, yahoo errors, startpage/mojeek are
       # 'inactive' in this searxng build (PoW captcha, dropped entirely).
       # brave is on by default; bing and yandex ship disabled -> flip them on.
-      use_default_settings.engines.keep_only = [ "brave" "bing" "yandex" "wikipedia" "google cse" ];
+      use_default_settings.engines.keep_only = [
+        "brave" "bing" "yandex" "wikipedia" "google cse"
+        # knowledge-panel style infobox
+        "wikidata"
+        # image / video / news tabs
+        "bing images" "bing news" "bing videos"
+        "brave.images" "brave.videos" "brave.news"
+      ];
       engines = [
         { name = "bing"; disabled = false; }
         { name = "yandex"; disabled = false; }
@@ -210,7 +217,13 @@ in
         bind_address = "0.0.0.0";
         secret_key = "e8f014a8912ca993a098f700e951190f32536f4e5d846cbabee6728fab7f749b"; # LAN-only instance; key generated for this host
       };
-      search.formats = [ "html" "json" ];
+      search = {
+        formats = [ "html" "json" ];
+        # site icons in the result cards; google's suggestion API for type-ahead
+        # (the default duckduckgo both 500s from this IP)
+        favicon_resolver = "duckduckgo";
+        autocomplete = "google";
+      };
       ui = {
         templates_path = "${searxngBranded}/templates";
         static_path = "${searxngBranded}/static";
