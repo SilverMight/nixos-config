@@ -163,9 +163,16 @@
     enable = true;
     openFirewall = true;
     settings = {
-      # google scraping 403s from a home IP and duckduckgo captchas now and then;
-      # startpage (google results via proxy) and mojeek pick up the slack
-      use_default_settings.engines.keep_only = [ "bing" "duckduckgo" "startpage" "mojeek" "wikipedia" ];
+      # google 403s from a home IP; startpage/mojeek are 'inactive' in this
+      # searxng build (PoW captcha), so they get dropped entirely. brave and
+      # duckduckgo are on by default, the rest ship disabled -> flip them on.
+      use_default_settings.engines.keep_only = [ "brave" "bing" "duckduckgo" "qwant" "yahoo" "yandex" "wikipedia" ];
+      engines = [
+        { name = "bing"; disabled = false; }
+        { name = "qwant"; disabled = false; }
+        { name = "yahoo"; disabled = false; }
+        { name = "yandex"; disabled = false; }
+      ];
       general.instance_name = "rpi-searxng";
       server = {
         port = 8888;
