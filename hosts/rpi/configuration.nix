@@ -11,11 +11,11 @@ let
     cp -r $site/static $out/static
     chmod -R u+w $out
     cp ${./searxng/wordmark.svg} $out/templates/simple/searxng-wordmark.min.svg
-    cp ${./searxng/favicon.svg} $out/static/img/favicon.svg
-    cp ${./searxng/favicon.png} $out/static/img/favicon.png
-    cp ${./searxng/icon-192.png} $out/static/img/192.png
-    cp ${./searxng/icon-512.png} $out/static/img/512.png
-    cp ${./searxng/logo.png} $out/static/img/searxng.png
+    cp ${./searxng/favicon.svg} $out/static/themes/simple/img/favicon.svg
+    cp ${./searxng/favicon.png} $out/static/themes/simple/img/favicon.png
+    cp ${./searxng/icon-192.png} $out/static/themes/simple/img/192.png
+    cp ${./searxng/icon-512.png} $out/static/themes/simple/img/512.png
+    cp ${./searxng/logo.png} $out/static/themes/simple/img/searxng.png
     chmod -R u+w $out/static/themes/simple
     echo '#search_logo svg{flex:0 0 auto;width:auto;height:30px}' >> $out/static/themes/simple/sxng-ltr.min.css
     echo '#search_logo svg{flex:0 0 auto;width:auto;height:30px}' >> $out/static/themes/simple/sxng-rtl.min.css
