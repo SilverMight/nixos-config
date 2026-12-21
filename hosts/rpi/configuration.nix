@@ -9,6 +9,7 @@ let
     site=$(echo ${pkgs.searxng}/lib/python*/site-packages/searx)
     cp -r $site/templates $out/templates
     cp -r $site/static $out/static
+    chmod -R u+w $out
     cp ${./searxng/wordmark.svg} $out/templates/simple/searxng-wordmark.min.svg
     cp ${./searxng/favicon.svg} $out/static/img/favicon.svg
     cp ${./searxng/favicon.png} $out/static/img/favicon.png
