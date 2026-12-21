@@ -32,6 +32,11 @@
   # ==========================================
   users.users.silvermight = {
     extraGroups = [ "networkmanager" "wheel" "docker" ];
+    # Hermes container's key (/opt/data/.ssh on the pi), so Rei can ssh the
+    # host directly: WoL from the LAN interface + local nixos-rebuild.
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEJ1pg7tYXU5w0bjSnoQmZONtbVZVbpIYSy+L8L/6WGL hermes-pi@rpi"
+    ];
   };
 
   # Syncthing runs as this user so it can read/write the Hermes data dir
