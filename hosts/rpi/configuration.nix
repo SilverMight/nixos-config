@@ -163,14 +163,13 @@
     enable = true;
     openFirewall = true;
     settings = {
-      # google 403s from a home IP; startpage/mojeek are 'inactive' in this
-      # searxng build (PoW captcha), so they get dropped entirely. brave and
-      # duckduckgo are on by default, the rest ship disabled -> flip them on.
-      use_default_settings.engines.keep_only = [ "brave" "bing" "duckduckgo" "qwant" "yahoo" "yandex" "wikipedia" ];
+      # Only engines that actually answer from this home IP are kept: google
+      # 403s, duckduckgo/qwant captcha, yahoo errors, startpage/mojeek are
+      # 'inactive' in this searxng build (PoW captcha, dropped entirely).
+      # brave is on by default; bing and yandex ship disabled -> flip them on.
+      use_default_settings.engines.keep_only = [ "brave" "bing" "yandex" "wikipedia" ];
       engines = [
         { name = "bing"; disabled = false; }
-        { name = "qwant"; disabled = false; }
-        { name = "yahoo"; disabled = false; }
         { name = "yandex"; disabled = false; }
       ];
       general.instance_name = "rpi-searxng";
