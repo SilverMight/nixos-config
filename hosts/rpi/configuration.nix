@@ -1,5 +1,25 @@
 { config, pkgs, inputs, ... }:
 
+let
+  # SearXNG with our own branding (ReiNX logo). searxng reads its templates and
+  # static assets from the package tree, so copy those and swap the logo files
+  # + let the header wordmark keep its aspect ratio (stock CSS forces 30x30).
+  searxngBranded = pkgs.runCommand "searxng-branded" { } ''
+    mkdir -p $out
+    site=$(echo ${pkgs.searxng}/lib/python*/site-packages/searx)
+    cp -r $site/templates $out/templates
+    cp -r $site/static $out/static
+    cp ${./searxng/wordmark.svg} $out/templates/simple/searxng-wordmark.min.svg
+    cp ${./searxng/favicon.svg} $out/static/img/favicon.svg
+    cp ${./searxng/favicon.png} $out/static/img/favicon.png
+    cp ${./searxng/icon-192.png} $out/static/img/192.png
+    cp ${./searxng/icon-512.png} $out/static/img/512.png
+    cp ${./searxng/logo.png} $out/static/img/searxng.png
+    chmod -R u+w $out/static/themes/simple
+    echo '#search_logo svg{flex:0 0 auto;width:auto;height:30px}' >> $out/static/themes/simple/sxng-ltr.min.css
+    echo '#search_logo svg{flex:0 0 auto;width:auto;height:30px}' >> $out/static/themes/simple/sxng-rtl.min.css
+  '';
+in
 {
   imports =
     [ 
@@ -172,13 +192,26 @@
         { name = "bing"; disabled = false; }
         { name = "yandex"; disabled = false; }
       ];
-      general.instance_name = "rpi-searxng";
+      general.instance_name = "ReiNX";
       server = {
         port = 8888;
         bind_address = "0.0.0.0";
         secret_key = "e8f014a8912ca993a098f700e951190f32536f4e5d846cbabee6728fab7f749b"; # LAN-only instance; key generated for this host
       };
       search.formats = [ "html" "json" ];
+      ui = {
+        templates_path = "${searxngBranded}/templates";
+        static_path = "${searxngBranded}/static";
+      };
+      # PWA icon/splash colors, matching the logo (purple on black)
+      brand.pwa_colors = {
+        theme_color_light = "#8c2cd6";
+        background_color_light = "#000000";
+        theme_color_dark = "#8c2cd6";
+        background_color_dark = "#000000";
+        theme_color_black = "#8c2cd6";
+        background_color_black = "#000000";
+      };
       outgoing.request_timeout = 3.0;
     };
   };
