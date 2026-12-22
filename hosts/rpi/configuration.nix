@@ -196,13 +196,11 @@ in
     openFirewall = true;
     settings = {
       # Only engines that actually answer from this home IP are kept: google
-      # 403s, duckduckgo/qwant captcha, yahoo errors, mojeek is 'inactive' in
-      # this searxng build (PoW captcha, dropped entirely).  startpage is
-      # inactive too, but only because of an Anubis PoW (difficulty 4, solved
-      # once per 240s) -> revived below and tried from this IP.
+      # 403s, duckduckgo/qwant captcha, yahoo errors, startpage/mojeek are
+      # 'inactive' in this searxng build (PoW captcha, dropped entirely).
       # brave is on by default; bing and yandex ship disabled -> flip them on.
       use_default_settings.engines.keep_only = [
-        "brave" "bing" "yandex" "wikipedia" "google cse" "startpage"
+        "brave" "bing" "yandex" "wikipedia" "google cse"
         # knowledge-panel style infobox
         "wikidata"
         # image / video / news tabs
@@ -212,7 +210,6 @@ in
       engines = [
         { name = "bing"; disabled = false; }
         { name = "yandex"; disabled = false; }
-        { name = "startpage"; inactive = false; }
       ];
       general.instance_name = "ReiNX";
       server = {
