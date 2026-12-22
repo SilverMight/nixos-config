@@ -201,8 +201,8 @@ in
       # brave is on by default; bing and yandex ship disabled -> flip them on.
       use_default_settings.engines.keep_only = [
         "brave" "bing" "yandex" "wikipedia" "google cse"
-        # extra general engines to spread the load (all ship disabled)
-        "yep" "fireball" "crowdview" "mwmbl" "seznam" "sogou" "baidu" "quark" "naver" "wolframalpha"
+        # extra general engines that answer from this home IP (probed)
+        "mwmbl" "naver"
         # knowledge-panel style infobox
         "wikidata"
         # image / video / news tabs
@@ -212,16 +212,8 @@ in
       engines = [
         { name = "bing"; disabled = false; }
         { name = "yandex"; disabled = false; }
-        { name = "yep"; disabled = false; }
-        { name = "fireball"; disabled = false; }
-        { name = "crowdview"; disabled = false; }
         { name = "mwmbl"; disabled = false; }
-        { name = "seznam"; disabled = false; }
-        { name = "sogou"; disabled = false; }
-        { name = "baidu"; disabled = false; }
-        { name = "quark"; disabled = false; }
         { name = "naver"; disabled = false; }
-        { name = "wolframalpha"; disabled = false; }
       ];
       general.instance_name = "ReiNX";
       server = {
