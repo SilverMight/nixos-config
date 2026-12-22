@@ -1,37 +1,5 @@
 { config, pkgs, inputs, ... }:
 
-let
-  # SearXNG with our own branding (ReiNX logo). searxng reads its templates and
-  # static assets from the package tree, so copy those and swap the logo files
-  # + let the header wordmark keep its aspect ratio (stock CSS forces 30x30).
-  searxngBranded = pkgs.runCommand "searxng-branded" { } ''
-    mkdir -p $out
-    site=$(echo ${pkgs.searxng}/lib/python*/site-packages/searx)
-    cp -r $site/templates $out/templates
-    cp -r $site/static $out/static
-    chmod -R u+w $out
-    cp ${./searxng/wordmark.svg} $out/templates/simple/searxng-wordmark.min.svg
-    cp ${./searxng/wordmark.svg} $out/static/themes/simple/img/wordmark.svg
-    # home page: stock is an <h1>SearXNG</h1> text, swap in the logo lockup
-    cat > $out/templates/simple/index.html <<'TPL'
-{% extends "simple/base.html" %}
-{% block content %}
-<div class="index">
-    <div class="title">
-        <img src="{{ url_for('static', filename='themes/simple/img/wordmark.svg') }}" alt="ReiNX" style="height:clamp(48px, 16vw, 104px);width:auto;max-width:90vw">
-    </div>
-    {% include 'simple/simple_search.html' %}
-{% endblock %}
-TPL
-    # header: square avatar icon instead of the 30px glyph
-    sed -i "s|{% include 'simple/searxng-wordmark.min.svg' without context %}|<img src=\"{{ url_for('static', filename='themes/simple/img/favicon.svg') }}\" alt=\"\" style=\"width:30px;height:30px\">|" $out/templates/simple/search.html
-    cp ${./searxng/favicon.svg} $out/static/themes/simple/img/favicon.svg
-    cp ${./searxng/favicon.png} $out/static/themes/simple/img/favicon.png
-    cp ${./searxng/icon-192.png} $out/static/themes/simple/img/192.png
-    cp ${./searxng/icon-512.png} $out/static/themes/simple/img/512.png
-    cp ${./searxng/logo.png} $out/static/themes/simple/img/searxng.png
-  '';
-in
 {
   imports =
     [ 
@@ -185,69 +153,6 @@ in
       ];
     };
   };
-
-  # SearXNG — self-hosted metasearch backing the Hermes container's web_search
-  # (SEARXNG_URL -> http://192.168.1.127:8888, web.search_backend: searxng).
-  # JSON output must be enabled explicitly; the stock settings.yml ships html only.
-  # Engine list is trimmed to a few reliable ones so one flaky engine can't
-  # stall a search on the pi's slow link.
-  services.searx = {
-    enable = true;
-    openFirewall = true;
-    settings = {
-      # Only engines that actually answer from this home IP are kept: google
-      # 403s, duckduckgo/qwant captcha, yahoo errors, startpage/mojeek are
-      # 'inactive' in this searxng build (PoW captcha, dropped entirely).
-      # brave is on by default; bing and yandex ship disabled -> flip them on.
-      use_default_settings.engines.keep_only = [
-        "brave" "bing" "yandex" "wikipedia" "google cse"
-        # extra general engines that answer from this home IP (probed)
-        "mwmbl" "naver"
-        # knowledge-panel style infobox
-        "wikidata"
-        # image / video / news tabs
-        "bing images" "bing news" "bing videos"
-        "brave.images" "brave.videos" "brave.news"
-      ];
-      engines = [
-        { name = "bing"; disabled = false; }
-        { name = "yandex"; disabled = false; }
-        { name = "mwmbl"; disabled = false; }
-        { name = "naver"; disabled = false; }
-      ];
-      general.instance_name = "ReiNX";
-      server = {
-        port = 8888;
-        bind_address = "0.0.0.0";
-        secret_key = "e8f014a8912ca993a098f700e951190f32536f4e5d846cbabee6728fab7f749b"; # LAN-only instance; key generated for this host
-      };
-      search = {
-        formats = [ "html" "json" ];
-        # site icons in the result cards; google's suggestion API for type-ahead
-        # (the default duckduckgo both 500s from this IP)
-        favicon_resolver = "duckduckgo";
-        autocomplete = "google";
-      };
-      ui = {
-        templates_path = "${searxngBranded}/templates";
-        static_path = "${searxngBranded}/static";
-        # black page bg so the logo's black backdrop blends in
-        theme_args.simple_style = "black";
-      };
-      # PWA icon/splash colors, matching the logo (purple on black)
-      brand.pwa_colors = {
-        theme_color_light = "#8c2cd6";
-        background_color_light = "#000000";
-        theme_color_dark = "#8c2cd6";
-        background_color_dark = "#000000";
-        theme_color_black = "#8c2cd6";
-        background_color_black = "#000000";
-      };
-      outgoing.request_timeout = 3.0;
-    };
-  };
-  # keep the pi's ~1.6G free RAM safe from a runaway searx worker
-  systemd.services.searx.serviceConfig.MemoryMax = "500M";
 
   virtualisation.docker.enable = true;
 
