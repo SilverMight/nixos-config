@@ -201,6 +201,34 @@
         reverse_proxy 192.168.1.127:4444
       '';
     };
+    virtualHosts."vault.rpi.silvermight.com" = {
+      useACMEHost = "rpi.silvermight.com";
+      extraConfig = ''
+        reverse_proxy 127.0.0.1:8222
+      '';
+    };
+  };
+
+  # ==========================================
+  # VAULTWARDEN (Bitwarden-compatible, LAN only)
+  # ==========================================
+  services.vaultwarden = {
+    enable = true;
+    # sqlite_system is the module/package default
+    dbBackend = "sqlite_system";
+    domain = "vault.rpi.silvermight.com";
+    backupDir = "/var/backup/vaultwarden"; # daily sqlite .backup via module timer
+    config = {
+      ROCKET_ADDRESS = "127.0.0.1";
+      ROCKET_PORT = 8222;
+      ROCKET_LOG = "critical";
+      SIGNUPS_ALLOWED = true;   # flip to false once Joey's account exists
+      SIGNUPS_VERIFY = true;
+      INVITATIONS_ALLOWED = true;
+      SHOW_PASSWORD_HINT = false;
+      WEB_VAULT_ENABLED = true;
+      SENDS_ALLOWED = false;
+    };
   };
 
   # Syncthing: shares the Obsidian vault with the Hermes container's volume.
