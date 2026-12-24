@@ -261,6 +261,47 @@
   };
 
   # ==========================================
+  # BORG BACKUP (pi -> /mnt/backup/borg-pi)
+  # ==========================================
+  # Passphrase: root 600 /var/lib/borgmatic/passphrase (no trailing newline).
+  # One-time init: borg init --encryption repokey-blake2 /mnt/backup/borg-pi
+  # Timer: daily 00:00 (after vaultwarden's 23:00 dump).
+  services.borgmatic = {
+    enable = true;
+    configurations.rpi = {
+      source_directories = [
+        "/home/silvermight"
+        "/var/lib/vaultwarden"
+        "/var/backup/vaultwarden"
+        "/var/lib/caddy"
+        "/var/lib/acme"
+        "/etc/caddy.env"
+        "/etc/ssh"
+        "/mnt/backup/immich-app"
+      ];
+      repositories = [
+        {
+          path = "/mnt/backup/borg-pi";
+          label = "local";
+        }
+      ];
+      encryption_passcommand = "cat /var/lib/borgmatic/passphrase";
+      archive_name_format = "rpi-{now}";
+      keep_daily = 7;
+      keep_weekly = 4;
+      keep_monthly = 6;
+      checks = [ "repository" ];
+      sqlite_databases = [
+        {
+          name = "vaultwarden";
+          path = "/var/lib/vaultwarden/db.sqlite3";
+        }
+      ];
+      exclude_caches = true;
+    };
+  };
+
+  # ==========================================
   # MEMORY MANAGEMENT
   # ==========================================
   zramSwap = {
