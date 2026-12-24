@@ -222,7 +222,7 @@
       ROCKET_ADDRESS = "127.0.0.1";
       ROCKET_PORT = 8222;
       ROCKET_LOG = "critical";
-      SIGNUPS_ALLOWED = true;   # flip to false once Joey's account exists
+      SIGNUPS_ALLOWED = false;  # account exists (2026-12-24); invites via admin only
       SIGNUPS_VERIFY = true;
       INVITATIONS_ALLOWED = true;
       SHOW_PASSWORD_HINT = false;
