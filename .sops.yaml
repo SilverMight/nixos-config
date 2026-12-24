@@ -8,4 +8,4 @@ creation_rules:
     key_groups:
       - age:
           - age1pwjsmf6fatvdaugaajhm6hy0k99qdxygy2e26ve6chhjkpqsf5lqwdg97h
-          # Add rpi public key here when known
+          - age1fh9acmwgeus0c79wq6wv39zum5pqvvvhh284ar7mlp9ffspe3csq8eukvr

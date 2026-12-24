@@ -156,6 +156,53 @@
 
   virtualisation.docker.enable = true;
 
+  # ==========================================
+  # SECRETS
+  # ==========================================
+  # IONOS API key for ACME DNS-01 lives in a root-only file on the host:
+  #   /etc/caddy.env  ->  IONOS_API_KEY=<prefix>.<secret>
+  # (hand-managed; sops-nix for the rpi is deferred — its Go helper wasn't in
+  # the aarch64 binary cache and took ~15min to build. hosts/rpi/secrets.yaml
+  # + .sops.yaml recipient are already set up for when it's switched back.)
+  # ==========================================
+  # INTERNAL HTTPS — ACME (IONOS DNS-01) + Caddy
+  # ==========================================
+  # Wildcard *.rpi.silvermight.com resolves to 192.168.1.127 in public DNS
+  # (RFC1918 A record, nothing port-forwarded). lego gets the wildcard cert
+  # via DNS-01 so no inbound 80/443 from the internet is needed. Services
+  # stay LAN-only. Using stock caddy (no plugin build); acme reloads caddy
+  # on renewal.
+  security.acme = {
+    acceptTerms = true;
+    defaults.email = "silver@silvermight.com";
+  };
+
+  security.acme.certs."rpi.silvermight.com" = {
+    domain = "rpi.silvermight.com";
+    extraDomainNames = [ "*.rpi.silvermight.com" ];
+    dnsProvider = "ionos";
+    environmentFile = "/etc/caddy.env";
+    group = "caddy";
+    reloadServices = [ "caddy.service" ];
+  };
+
+  services.caddy = {
+    enable = true;
+    openFirewall = true;
+    virtualHosts."hermes.rpi.silvermight.com" = {
+      useACMEHost = "rpi.silvermight.com";
+      extraConfig = ''
+        reverse_proxy 127.0.0.1:9120
+      '';
+    };
+    virtualHosts."degoog.rpi.silvermight.com" = {
+      useACMEHost = "rpi.silvermight.com";
+      extraConfig = ''
+        reverse_proxy 192.168.1.127:4444
+      '';
+    };
+  };
+
   # Syncthing: shares the Obsidian vault with the Hermes container's volume.
   # The folder lives under the host path that docker bind-mounts as /opt/data
   # (~/hermes/data), the one path the Hermes container can read and write.
