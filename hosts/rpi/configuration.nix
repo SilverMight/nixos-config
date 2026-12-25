@@ -306,7 +306,7 @@
   # ==========================================
   zramSwap = {
     enable = true;
-    memoryPercent = 50;
+    memoryPercent = 100;
   };
 
   services.earlyoom = {
