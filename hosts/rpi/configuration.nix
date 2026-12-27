@@ -231,9 +231,11 @@
     };
   };
 
-  # Syncthing: shares the Obsidian vault with the Hermes container's volume.
-  # The folder lives under the host path that docker bind-mounts as /opt/data
-  # (~/hermes/data), the one path the Hermes container can read and write.
+  # Syncthing: shares the ~/Sync root (folder "default") with the Hermes
+  # container's volume. The folder lives under the host path that docker
+  # bind-mounts as /opt/data (~/hermes/data), the one path the Hermes
+  # container can read and write; /opt/data/obsidian-vault is a symlink to
+  # ~/Sync/Obsidian inside the volume.
   services.syncthing = {
     enable = true;
     openDefaultPorts = true; # 22000/tcp+udp, 21027/udp: the rpi firewall was blocking sync
@@ -251,8 +253,8 @@
       id = "Q3W5Z4C-5ET5AFM-Z5TH75P-VHNKFMW-LHYQHC2-RUQKOJC-TPXPFQQ-6N6SLQF";
       addresses = [ "dynamic" ];
     };
-    settings.folders."obsidian-vault" = {
-      path = "/home/silvermight/hermes/data/obsidian-vault";
+    settings.folders."default" = {
+      path = "/home/silvermight/hermes/data/Sync";
       devices = [ "joey-archlinuxpc" "SM-S916U1" ];
       type = "sendreceive";
       rescanIntervalS = 3600;
