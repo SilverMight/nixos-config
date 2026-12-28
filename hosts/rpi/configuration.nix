@@ -39,19 +39,6 @@
     ];
   };
 
-  # Syncthing runs as this user so it can read/write the Hermes data dir
-  # (the ~/hermes/data dir bind-mounted at /opt/data in the container),
-  # owned by UID 1001 / GID 100 with mode 0700. Same UID on the host as
-  # inside the container => no chmod / shared-group loosening of the
-  # private Hermes data dir needed.
-  users.users.hermes = {
-    isSystemUser = true;
-    uid = 1001;
-    group = "users";
-    home = "/home/silvermight/hermes/data";
-    shell = pkgs.bash;
-  };
-
   # no sudo passwd
   security.sudo.wheelNeedsPassword = false;
   security.sudo.extraRules = [
@@ -239,7 +226,8 @@
   services.syncthing = {
     enable = true;
     openDefaultPorts = true; # 22000/tcp+udp, 21027/udp: the rpi firewall was blocking sync
-    user = "hermes";
+    # silvermight is UID 1001, same as the container's hermes user..
+    user = "silvermight";
     group = "users";
     dataDir = "/home/silvermight/hermes/data/syncthing";
     configDir = "/home/silvermight/hermes/data/syncthing/config";
