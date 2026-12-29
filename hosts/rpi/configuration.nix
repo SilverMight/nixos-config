@@ -85,6 +85,20 @@
   };
 
   # ==========================================
+  # ARGON ONE M.2 CASE (fan + power button)
+  # ==========================================
+  # nixpkgs module (pkgs.argononed) handles the dtbo overlay + systemd service.
+  services.hardware.argonone.enable = true;
+
+  # Module has no fan-curve options; pass them via argononed.conf.
+  environment.etc."argononed.conf".text = ''
+    temps=55,60,65
+    fans=25,50,100
+    hysteresis=4
+    loglevel=4
+  '';
+
+  # ==========================================
   # FILESYSTEMS
   # ==========================================
 
